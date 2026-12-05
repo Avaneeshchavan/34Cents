@@ -1,0 +1,207 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 980" width="1400" height="980" font-family="Segoe UI, Helvetica, Arial, sans-serif" xmlns:c2pa="http://c2pa.org/manifest">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#475569"/>
+    </marker>
+    <marker id="arrA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#b45309"/>
+    </marker>
+    <style>
+      .t { font-size: 15px; font-weight: 700; fill: #0f172a; }
+      .s { font-size: 12px; fill: #334155; }
+      .x { font-size: 11px; fill: #475569; }
+      .lane { font-size: 11px; font-weight: 700; fill: #fff; letter-spacing: .5px; }
+      .h { font-size: 26px; font-weight: 800; fill: #0f172a; }
+      .sub { font-size: 14px; fill: #475569; }
+      .edge { stroke: #475569; stroke-width: 2; fill: none; marker-end: url(#arr); }
+      .edgeA { stroke: #b45309; stroke-width: 2; fill: none; stroke-dasharray: 6 4; marker-end: url(#arrA); }
+      .lbl { font-size: 11px; fill: #1e293b; font-weight: 600; }
+    </style>
+  </defs>
+
+  <rect width="1400" height="980" fill="#ffffff"/>
+  <text x="40" y="48" class="h">UC07 False Positive Investigator · Architecture</text>
+  <text x="40" y="74" class="sub">Team 34Cents · Node + TypeScript (Fastify) backend · Next.js frontend · runs locally on synthetic data · every result awaits a human decision</text>
+
+  <!-- ============ INPUTS ============ -->
+  <rect x="40" y="100" width="220" height="430" rx="12" fill="#f1f5f9" stroke="#94a3b8"/>
+  <text x="56" y="126" class="t">Inputs (local only)</text>
+  <rect x="56" y="140" width="188" height="66" rx="8" fill="#fff" stroke="#cbd5e1"/>
+  <text x="66" y="160" class="s" font-weight="700">Vulnerability dump</text>
+  <text x="66" y="178" class="x">finding JSON · JSON array ·</text>
+  <text x="66" y="194" class="x">ZIP of JSON/CSV · PDF-style CSV</text>
+  <rect x="56" y="216" width="188" height="66" rx="8" fill="#fff" stroke="#cbd5e1"/>
+  <text x="66" y="236" class="s" font-weight="700">Code snapshot</text>
+  <text x="66" y="254" class="x">supplied case folders or uploaded</text>
+  <text x="66" y="270" class="x">zip; never fetched, never executed</text>
+  <rect x="56" y="292" width="188" height="66" rx="8" fill="#fff" stroke="#cbd5e1"/>
+  <text x="66" y="312" class="s" font-weight="700">Scanner rules + history</text>
+  <text x="66" y="330" class="x">CWE rule files (sinks, limitations);</text>
+  <text x="66" y="346" class="x">historical cases: context only</text>
+  <rect x="56" y="368" width="188" height="66" rx="8" fill="#fff" stroke="#cbd5e1" stroke-dasharray="5 3"/>
+  <text x="66" y="388" class="s" font-weight="700">Inventory (optional)</text>
+  <text x="66" y="406" class="x">team-made: exposure, hosting zone,</text>
+  <text x="66" y="422" class="x">trust boundary; declared context</text>
+  <rect x="56" y="444" width="188" height="70" rx="8" fill="#fff" stroke="#cbd5e1"/>
+  <text x="66" y="464" class="s" font-weight="700">Versioned config</text>
+  <text x="66" y="482" class="x">rules.json (R01–R13)</text>
+  <text x="66" y="498" class="x">scores.json → read by P2 rules</text>
+
+  <!-- ============ INGEST (P1) ============ -->
+  <rect x="300" y="100" width="230" height="250" rx="12" fill="#eff6ff" stroke="#3b82f6"/>
+  <rect x="300" y="100" width="230" height="24" rx="12" fill="#3b82f6"/><rect x="300" y="112" width="230" height="12" fill="#3b82f6"/>
+  <text x="314" y="117" class="lane">P1 · INGEST + ENRICH</text>
+  <text x="314" y="148" class="t">1. Ingestion</text>
+  <text x="314" y="168" class="x">• normalise + alias PDF columns</text>
+  <text x="314" y="184" class="x">• validate required fields; report</text>
+  <text x="314" y="200" class="x">   bad rows, never crash</text>
+  <text x="314" y="216" class="x">• mark duplicates</text>
+  <text x="314" y="242" class="t">2. Context enrichment</text>
+  <text x="314" y="262" class="x">• join scanner rule (rule id / CWE)</text>
+  <text x="314" y="278" class="x">• same-CWE historical cases</text>
+  <text x="314" y="294" class="x">• inventory by app / repository</text>
+  <text x="314" y="310" class="x">• source files + sha256</text>
+  <rect x="314" y="320" width="202" height="22" rx="6" fill="#dbeafe"/>
+  <text x="324" y="335" class="lbl">→ CaseBundle</text>
+
+  <!-- ============ ANALYSIS (P3) ============ -->
+  <rect x="570" y="100" width="300" height="430" rx="12" fill="#f0fdf4" stroke="#16a34a"/>
+  <rect x="570" y="100" width="300" height="24" rx="12" fill="#16a34a"/><rect x="570" y="112" width="300" height="12" fill="#16a34a"/>
+  <text x="584" y="117" class="lane">P3 · REPOSITORY ANALYSIS</text>
+  <rect x="584" y="136" width="272" height="56" rx="8" fill="#fff" stroke="#86efac"/>
+  <text x="594" y="155" class="s" font-weight="700">graph/  AST + call graph</text>
+  <text x="594" y="172" class="x">classes, methods, calls, imports; Spring-invoked</text>
+  <text x="594" y="186" class="x">entry points; unresolved call = unknown</text>
+  <rect x="584" y="200" width="272" height="56" rx="8" fill="#fff" stroke="#86efac"/>
+  <text x="594" y="219" class="s" font-weight="700">dataflow/  backward taint + paths</text>
+  <text x="594" y="236" class="x">across methods, params, returns, record fields;</text>
+  <text x="594" y="250" class="x">every entry → flagged route</text>
+  <rect x="584" y="264" width="272" height="56" rx="8" fill="#fff" stroke="#86efac"/>
+  <text x="594" y="283" class="s" font-weight="700">guards + dominance</text>
+  <text x="594" y="300" class="x">check before sink, stops on failure, covers</text>
+  <text x="594" y="314" class="x">every path, same resource id</text>
+  <rect x="584" y="328" width="272" height="56" rx="8" fill="#fff" stroke="#86efac"/>
+  <text x="594" y="347" class="s" font-weight="700">boundaries/ + dependencies/</text>
+  <text x="594" y="364" class="x">filters, security chains, @ConditionalOnProperty,</text>
+  <text x="594" y="378" class="x">@Value; missing code on the path</text>
+  <rect x="584" y="392" width="272" height="96" rx="8" fill="#dcfce7" stroke="#16a34a"/>
+  <text x="594" y="411" class="s" font-weight="700">evidence/  facts (hand-off point)</text>
+  <text x="594" y="428" class="x">PROVEN → tag · REFUTED → disqualifier tag</text>
+  <text x="594" y="442" class="x">UNKNOWN → missing info (critical if on path)</text>
+  <text x="594" y="456" class="x">quotes re-read from disk, sha256 + range checked</text>
+  <text x="594" y="470" class="x">provenance (7) · history: supports / contrasts</text>
+  <rect x="584" y="498" width="272" height="22" rx="6" fill="#bbf7d0"/>
+  <text x="594" y="513" class="lbl">→ EvidenceSet + AnalysisResult (paths)</text>
+
+  <!-- ============ RULES + SCORING (P2) ============ -->
+  <rect x="910" y="100" width="450" height="430" rx="12" fill="#faf5ff" stroke="#9333ea"/>
+  <rect x="910" y="100" width="450" height="24" rx="12" fill="#9333ea"/><rect x="910" y="112" width="450" height="12" fill="#9333ea"/>
+  <text x="924" y="117" class="lane">P2 · RULES ENGINE + SCORING (deterministic, no model)</text>
+  <rect x="924" y="136" width="422" height="98" rx="8" fill="#fff" stroke="#d8b4fe"/>
+  <text x="934" y="155" class="s" font-weight="700">checks/  rule catalogue R01–R13 (from rules.json + scores.json)</text>
+  <text x="934" y="173" class="x">dead code · test-only · sanitized input (SQL, path, HTML, redirect, upload, logging)</text>
+  <text x="934" y="189" class="x">externalized secret · upstream authz / authn · dependency · deployment config</text>
+  <text x="934" y="207" class="x">per rule: predicates VERIFIED / ABSENT; disqualifiers refute. State:</text>
+  <text x="934" y="223" class="x">MATCHED · UNKNOWN · CONTRADICTED · NOT_MATCHED · N/A, with fact ids</text>
+  <rect x="924" y="244" width="206" height="128" rx="8" fill="#fff" stroke="#d8b4fe"/>
+  <text x="934" y="263" class="s" font-weight="700">FP confidence (0–100)</text>
+  <text x="934" y="282" class="x">strongest non-refuted rule:</text>
+  <text x="934" y="298" class="x" font-weight="700">40S + 30P + 20E + 10D</text>
+  <text x="934" y="316" class="x">− provenance (2 each, cap 8;</text>
+  <text x="934" y="330" class="x">   contradicted 5 each, cap 15)</text>
+  <text x="934" y="348" class="x">cap 45 contradiction, 20 bypass</text>
+  <text x="934" y="364" class="x">S preds · P paths · E bound · D assum.</text>
+  <rect x="1140" y="244" width="206" height="128" rx="8" fill="#fff" stroke="#d8b4fe"/>
+  <text x="1150" y="263" class="s" font-weight="700">Reference score (0–100)</text>
+  <text x="1150" y="282" class="x">evidence quality, not direction:</text>
+  <text x="1150" y="298" class="x" font-weight="700">30Q + 20L + 20C + 15A + 15V</text>
+  <text x="1150" y="316" class="x">− missing PDF fields (cap 8)</text>
+  <text x="1150" y="330" class="x">− critical missing artifacts (cap 15)</text>
+  <text x="1150" y="346" class="x">− failed probe (10)</text>
+  <text x="1150" y="364" class="x">Q quotes · L location · C routes …</text>
+  <rect x="924" y="382" width="422" height="106" rx="8" fill="#f3e8ff" stroke="#9333ea"/>
+  <text x="934" y="401" class="s" font-weight="700">Ordered decision gate</text>
+  <text x="934" y="420" class="x">1. unresolved contradiction → needs manual review</text>
+  <text x="934" y="436" class="x">2. FP ≥ 80 ∧ reference ≥ 75 ∧ fully verified ∧ no bypass → likely false positive</text>
+  <text x="934" y="452" class="x">3. FP ≤ 30 ∧ reference ≥ 60 ∧ reachable unprotected evidence → likely valid</text>
+  <text x="934" y="468" class="x">4. everything else → needs manual review (greyZone), with reasons</text>
+  <text x="934" y="482" class="x">every score lists factors, penalties and the config hash</text>
+  <rect x="924" y="498" width="422" height="22" rx="6" fill="#e9d5ff"/>
+  <text x="934" y="513" class="lbl">→ Decision {ruleResults, fpConfidence, reference, recommendation, greyZone}</text>
+
+  <!-- ============ LLM (P4) ============ -->
+  <rect x="910" y="580" width="450" height="200" rx="12" fill="#fffbeb" stroke="#d97706"/>
+  <rect x="910" y="580" width="450" height="24" rx="12" fill="#d97706"/><rect x="910" y="592" width="450" height="12" fill="#d97706"/>
+  <text x="924" y="597" class="lane">P4 · LLM GREY ZONE (advisory notes only)</text>
+  <text x="924" y="626" class="x">runs only when greyZone; never changes facts, scores or the recommendation</text>
+  <rect x="924" y="636" width="135" height="66" rx="8" fill="#fff" stroke="#fcd34d"/>
+  <text x="934" y="655" class="s" font-weight="700">Bundle + redact</text>
+  <text x="934" y="672" class="x">verified facts only,</text>
+  <text x="934" y="686" class="x">secrets masked</text>
+  <rect x="1067" y="636" width="135" height="66" rx="8" fill="#fff" stroke="#fcd34d"/>
+  <text x="1077" y="655" class="s" font-weight="700">Hosted LLM</text>
+  <text x="1077" y="672" class="x">Groq gpt-oss-120b</text>
+  <text x="1077" y="686" class="x">OpenAI-compatible, T=0</text>
+  <rect x="1210" y="636" width="136" height="66" rx="8" fill="#fff" stroke="#fcd34d"/>
+  <text x="1220" y="655" class="s" font-weight="700">Guard</text>
+  <text x="1220" y="672" class="x">drop uncited, verdict-</text>
+  <text x="1220" y="686" class="x">deciding, invented history</text>
+  <rect x="924" y="712" width="422" height="56" rx="8" fill="#fef3c7" stroke="#d97706"/>
+  <text x="934" y="731" class="x"><tspan font-weight="700">Fallback:</tspan> off / timeout / HTTP error / junk → deterministic template notes</text>
+  <text x="934" y="747" class="x"><tspan font-weight="700">Cache:</tspan> same input → same notes · <tspan font-weight="700">Tests:</tspan> stub provider, offline</text>
+  <text x="934" y="762" class="x">→ LlmReport {provider, notes (each cites fact ids), droppedClaims}</text>
+
+  <!-- ============ API (P1) ============ -->
+  <rect x="300" y="580" width="570" height="200" rx="12" fill="#eff6ff" stroke="#3b82f6"/>
+  <rect x="300" y="580" width="570" height="24" rx="12" fill="#3b82f6"/><rect x="300" y="592" width="570" height="12" fill="#3b82f6"/>
+  <text x="314" y="597" class="lane">P1 · API (Fastify) · ORCHESTRATION · REVIEW · REPORT</text>
+  <text x="314" y="628" class="s" font-weight="700">POST /api/findings/:id/analyze</text>
+  <text x="314" y="646" class="x">ingest → analysis → decide() → explainGreyZone() if greyZone → save Investigation</text>
+  <text x="314" y="672" class="s" font-weight="700">Other routes</text>
+  <text x="314" y="690" class="x">GET /api/health · POST /api/upload · GET /api/findings · GET /api/findings/:id</text>
+  <text x="314" y="706" class="x">POST /api/findings/:id/review · POST /api/findings/:id/explain · GET …/export</text>
+  <rect x="314" y="718" width="270" height="50" rx="8" fill="#fff" stroke="#93c5fd"/>
+  <text x="324" y="737" class="s" font-weight="700">Review + audit trail</text>
+  <text x="324" y="755" class="x">accept / override / further review; append-only</text>
+  <rect x="592" y="718" width="264" height="50" rx="8" fill="#fff" stroke="#93c5fd"/>
+  <text x="602" y="737" class="s" font-weight="700">Evidence package</text>
+  <text x="602" y="755" class="x">finding, context, rules, both scores, notes</text>
+
+  <!-- ============ FRONTEND (P5) ============ -->
+  <rect x="40" y="580" width="220" height="200" rx="12" fill="#fdf2f8" stroke="#db2777"/>
+  <rect x="40" y="580" width="220" height="24" rx="12" fill="#db2777"/><rect x="40" y="592" width="220" height="12" fill="#db2777"/>
+  <text x="54" y="597" class="lane">P5 · FRONTEND (Next.js)</text>
+  <text x="54" y="628" class="x">• Upload + repository selection</text>
+  <text x="54" y="646" class="x">• Findings dashboard: status,</text>
+  <text x="54" y="662" class="x">   both scores, recommendation</text>
+  <text x="54" y="680" class="x">• Walkthrough: flagged code,</text>
+  <text x="54" y="696" class="x">   evidence, paths, score waterfall,</text>
+  <text x="54" y="712" class="x">   missing info, history, LLM notes</text>
+  <text x="54" y="730" class="x">• Review controls (human decides)</text>
+  <text x="54" y="748" class="x">• Export / print evidence package</text>
+  <text x="54" y="768" class="x" font-style="italic">Analyst: the only final decision</text>
+
+  <!-- ============ EDGES ============ -->
+  <path class="edge" d="M260 300 H300"/>
+  <path class="edge" d="M530 225 H570"/>
+  <path class="edge" d="M870 460 H910"/>
+    <path class="edgeA" d="M1135 530 V580"/>
+  <text x="1145" y="560" class="lbl" fill="#b45309">greyZone only</text>
+  <path class="edge" d="M910 680 H870"/>
+  <text x="874" y="672" class="lbl">notes</text>
+  <path class="edge" d="M1000 530 C 1000 560 820 560 820 580"/>
+  <text x="868" y="551" class="lbl">Decision</text>
+  <path class="edge" d="M720 530 V580"/>
+  <text x="728" y="560" class="lbl">facts + paths</text>
+  <path class="edge" d="M300 690 H260"/>
+  <path class="edge" d="M260 640 H300" />
+  <text x="264" y="634" class="lbl">REST</text>
+
+  <!-- ============ GUARDRAILS ============ -->
+  <rect x="40" y="810" width="1320" height="140" rx="12" fill="#0f172a"/>
+  <text x="60" y="840" font-size="15" font-weight="800" fill="#fff">Guardrails that hold across every stage</text>
+  <text x="60" y="866" font-size="12.5" fill="#e2e8f0">• <tspan font-weight="700">Human-controlled:</tspan> no autonomous closure; machine outcome preserved, reviewer decisions appended with notes and actor.</text>
+  <text x="60" y="888" font-size="12.5" fill="#e2e8f0">• <tspan font-weight="700">Deterministic + reproducible:</tspan> same facts + same config → same scores; config hash on every breakdown; sorted iteration; no timestamps in scores.</text>
+  <text x="60" y="910" font-size="12.5" fill="#e2e8f0">• <tspan font-weight="700">Evidence-only:</tspan> unverified quotes ignored; no verdict from case IDs, paths or class names; unknown stays unknown; history never adds points.</text>
+  <text x="60" y="932" font-size="12.5" fill="#e2e8f0">• <tspan font-weight="700">Safe operation:</tspan> synthetic data only; scanned code never executed or fetched; secrets redacted before any model call; runs and tests offline.</text>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTo0MzQwZmQ3My1jMjA0LTQzZjctODRhMy1lMzY5YzFjZmY2MzEAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaLkRUIZ2U8vsSBv7SPfvLCIAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDpiMjhjMDdmNS0xNjgzLTQ5NDMtOTM0YS05OTc0MzRlYjZlYzlscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNoetxZp6Yhv+9Df/32lD9AcAAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggkpFrH6q7YM69dZ3KmQv+v9nfb35tAXjktJCFyV+oAkmkZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaL1hMOXN5zhSq5iDGaHiqrAAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIGKcEh3NWcAk6v5FSii761Bu8J5HcPeDhr5AgbajH3SwZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GT+lZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOjQzNDBmZDczLWMyMDQtNDNmNy04NGEzLWUzNjljMWNmZjYzMS9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOmNjOGIzNWFiLTNhZGEtNDAzMS05NDgxLTc0ZGI0ZWRlMGUxOHJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCCSkWsfqrtgzr11ncqZC/6/2d9vfm0BeOS0kIXJX6gCSaJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFgg+F+9V3ZZDZXBym2TFb1aPf+0YGGwEAMQ+jF95o9qrBiiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggjdaKW4OQsrKA6G3EP5ycciN+Bp4jsaUqWF7E2LhAWzR0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQM3/ope6XGbyKHXEz/k4JKPNC6NORP30HjPriRnPb2J1MD9ujvJDMr2msgGCBMBejELMeoGrcJ+D9517ploL+MQ=</c2pa:manifest></metadata></svg>

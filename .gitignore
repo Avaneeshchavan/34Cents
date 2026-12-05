@@ -1,9 +1,23 @@
+# Node / Next.js
 node_modules/
 .next/
 out/
+dist/
 .runtime/
 *.tsbuildinfo
+*.log
+
+# Secrets: never commit
 .env
 .env.local
+.env.*.local
+
+# Python leftovers (tools)
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# OS / editors
 .DS_Store
 .impeccable/

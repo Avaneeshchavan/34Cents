@@ -1,9 +1,9 @@
-# [Project Name]
+# UC07 False Positive Investigator: Team 34Cents (T34)
 
-> Replace this whole README with your own — keep the section headings below,
-> since a missing/placeholder README costs you points under the "Artifacts
-> completeness" evaluation category (see the FAQ in the help repo for what's
-> being scored, at a high level).
+Evidence-backed triage of security-scanner findings: for each finding the tool traces the relevant code,
+applies an explainable false-positive rule catalogue, computes two reproducible scores and recommends
+**likely false positive**, **likely valid** or **needs manual review**. A human reviewer always makes the
+final decision; nothing is closed automatically.
 
 ## Table of Contents
 - [Problem](#problem)
@@ -15,86 +15,102 @@
 - [Team](#team)
 
 ## Problem
-Your team's use case is in [`USE_CASE.md`](USE_CASE.md) (assigned by the organisers); the problem statement PDF
-and its synthetic data arrive in [`docs/`](docs/) on Fri 4 Dec.
-What's the specific gap you're closing, and for whom?
+Static scanners flag code that *looks* vulnerable. Many findings are false positives because the protecting
+control lives elsewhere: a service-layer authorization policy, a validator in a helper class, an HTML
+encoder in a mapper, a servlet filter registered in a config class. Engineers re-investigate each finding
+by hand, inconsistently, and the evidence behind a closure is rarely captured. The use case
+([`USE_CASE.md`](USE_CASE.md), [`docs/Use case/`](docs/Use%20case/)) asks for an investigator that is fast,
+explainable and reproducible, and that never makes the final call itself.
 
 ## Solution
-What does your solution do? Who is it for? What's the core user flow?
+For security reviewers triaging scanner output. Core flow:
+
+1. **Upload** a vulnerability dump (finding JSON, JSON array, ZIP of JSON/CSV, or PDF-style CSV), optionally
+   with application-inventory context, and select the code snapshot.
+2. **Analyze**: the code is parsed into a call graph; routes from entry points (controllers, filters, Spring
+   beans) to the flagged lines are traced; guards are checked for running *before* the sink, stopping on
+   failure and covering *every* path. Results become **facts**: exact file + line quotes re-read from disk
+   and hash-verified.
+3. **Rules + scores** (deterministic, no model): 13 rules (R01–R13) covering dead code, test-only code,
+   sanitized input (SQL, path, HTML, redirect, upload, logging), externalized secrets, upstream
+   authorization/authentication, dependency/version and deployment configuration.
+   - **FP confidence** = 40·S + 30·P + 20·E + 10·D for the strongest non-refuted rule (predicates verified,
+     paths protected, bound to the flagged operation, assumptions established) minus provenance penalties.
+   - **Reference score** = 30·Q + 20·L + 20·C + 15·A + 15·V (verified quotes, exact location, traced routes,
+     artifact roles, provenance) minus penalties for missing inputs and decision-critical gaps.
+   - An ordered gate classifies; high FP with weak evidence stays in manual review.
+4. **Grey zone only**: an LLM writes reviewer notes (why it is undecided, what to inspect next), each note
+   citing verified fact IDs. It never changes facts, scores or the recommendation; secrets are redacted
+   first; without a model, deterministic template notes are used.
+5. **Review**: the analyst accepts, overrides (with a note) or asks for further review; decisions are
+   appended to an audit trail and an evidence package can be exported.
+
+Rule catalogue and weights: [`code/backend/config/`](code/backend/config/) · specification:
+[`plan/02_RULES_AND_SCORING.md`](plan/02_RULES_AND_SCORING.md) · fact vocabulary:
+[`code/backend/src/rules/checks/FACT_TAGS.md`](code/backend/src/rules/checks/FACT_TAGS.md).
 
 ## Architecture
-See [`artifacts/arch/`](artifacts/arch/) for the diagram. Summarize the key
-components and data flow here in 3-5 sentences.
+![Architecture](artifacts/arch/architecture.png)
+
+Inputs are normalised and enriched by **ingest** (P1) into a `CaseBundle`. **Analysis** (P3) builds the call
+graph, backward data flow and guard/dominance checks, and emits an `EvidenceSet` of tagged, verified facts
+plus the entry-to-sink paths. The **rules engine** (P2) evaluates R01–R13 against those facts and produces
+a `Decision` with both score breakdowns and the config hash. Only for grey-zone decisions, the **LLM stage**
+(P4) adds cited reviewer notes. The **API** (P1, Fastify) orchestrates the stages and stores review
+decisions; the **frontend** (P5, Next.js) shows the dashboard, the investigation walkthrough, the score
+waterfall and the review controls. Stage contracts are in [`code/shared/src/index.ts`](code/shared/src/index.ts).
 
 ## How to run
 ```bash
 # Clone
-git clone <this-repo-url>
-cd <this-repo>
+git clone https://github.com/ewfx/codeiton26-uc07-t34.git
+cd codeiton26-uc07-t34
 
-# Build & run (Docker is the expected path: replace the placeholder Dockerfile at the repo root with your own)
-docker build -t my-submission .
-docker run --env-file .env -p 8080:8080 my-submission
+# Docker (expected path): API on :4000, UI on :3000
+docker build -t uc07 .
+docker run --rm -p 3000:3000 -p 4000:4000 uc07
+curl http://localhost:4000/api/health          # {"ok":true}
 
-# Or run tests locally
+# Tests inside the image, with no network
+docker run --rm --network=none uc07 npm test
+
+# Or locally (Node 22)
 cd code
-pip install -r requirements.txt   # or: npm install / mvn install / go build ...
-pytest                            # or your stack's test runner
+npm ci
+npm test            # vitest, offline
+npm run typecheck
+npm run dev         # backend 127.0.0.1:4000, frontend http://localhost:3000
 ```
+Optional LLM notes: copy `.env.example` to `.env` (never committed) and set `LLM_PROVIDER=http`,
+`LLM_BASE_URL`, `LLM_MODEL`, `LLM_API_KEY` for any OpenAI-compatible endpoint. With the default
+`LLM_PROVIDER=off` everything works without a model or network.
+
+Supplied data is read in place from `docs/Data and FAQs/` (never modified); team-made fixtures live in
+[`data/team/`](data/team/).
 
 ## Tech stack
-- **Frontend:**
-- **Backend:**
-- **Database:**
-- **Other (LLM/GenAI APIs, infra, etc.):**
+- **Frontend:** Next.js 16, React 19, Tailwind CSS 4
+- **Backend:** Node 22, TypeScript, Fastify 5 (npm workspaces: `backend`, `frontend`, `shared`)
+- **Database:** none; local files and in-process state (single reviewer session)
+- **Other:** vitest (offline tests); optional OpenAI-compatible LLM for grey-zone notes only (demo: Groq
+  `openai/gpt-oss-120b`), with deterministic template fallback; Docker
 
 ## Security
-Briefly describe: where secrets/config come from (should be `.env`, never
-committed — see `.env.example`), whether/how you handle any PII in your
-data, and anything else a reviewer should know.
+- **Secrets:** only in a local `.env` (git- and docker-ignored); `.env.example` lists names with empty values.
+  No key is needed to build, test or run.
+- **Data:** synthetic only; no production, customer or employee data. Scanned code is read, never executed,
+  and repository URLs are never fetched.
+- **Model use:** off by default; when on, it sees only verified facts with credential-like values redacted;
+  notes without valid citations or that try to decide the finding are dropped; it cannot change scores or
+  the recommendation.
+- **Human control:** no autonomous closure; machine outcome is preserved and reviewer decisions are appended
+  with note and actor.
+- **Reproducibility:** same facts + same config → same scores; each score carries the config hash.
 
 ## Team
-Team name and members are in `submission.yaml`. Add each member's role here:
-- [Member name](https://github.com/<username>): role
-
----
-### Must-have files (delete this section before submitting)
-We build, test and run every repo automatically from a fresh clone, without internet access, before the judges
-review the finalists. A repo that builds and runs gets credit for those checks. If it doesn't build in our sandbox,
-you don't lose points for it: those checks just aren't scored, and organisers look at it by hand. A repo with **no
-Dockerfile** (or still the placeholder) can't earn them at all.
-
-Use the **Submission self-check** to make sure yours works: **Actions → Submission self-check → Run workflow**, then
-open the run's Summary (or run `bash .github/scripts/self-check.sh` if you have Docker). It's advisory and doesn't
-affect your score. Run it after big changes and once more before the freeze.
-
-| File | Why it matters |
-|---|---|
-| Your own `Dockerfile` at the repo root (or in `code/`) | We build and start your app from it. The `Dockerfile` in the template is a **placeholder** with the rules in it: replace the whole file |
-| Every file your Dockerfile copies, e.g. `code/requirements.txt` / `package.json` / `pom.xml` / `go.mod` | A missing one fails the build: in our dry run, 2 of 10 builds failed on a missing `code/requirements.txt` |
-| Your test tool **inside the image**: `pytest` in `requirements.txt` / `jest` in `devDependencies` | We run your tests inside your own image; without the test tool they can't run at all |
-| An app that listens on `0.0.0.0` on the port your Dockerfile `EXPOSE`s, ideally with a `GET /health` route | We start the container and check it answers; `127.0.0.1`/`localhost` can't be reached from outside the container |
-| Tests under `code/test/` that pass **without internet** | Tests run with no network: mock LLM and other external API calls |
-| `README.md` (your own, all sections), `artifacts/arch/` diagram, `artifacts/demo/DEMO.md` link | Scored as artifacts |
-| Your deck in `docs/` (`CodeItOn_LT_Demo_UC##_Team##_2026.pptx`), copied from `docs/Presentation template/` | Used for the finalist presentation and judging |
-| `.env.example` (names only, no real values) and `submission.yaml` as we filled it in | Needed to start the app; identifies your team |
-
-Or check it by hand from a fresh clone:
-```bash
-git clone <this-repo-url> check && cd check
-docker build -t check .
-docker run --rm --network=none check python -m pytest   # or: npm test / mvn -o test
-```
-
-### Submission checklist (delete before submitting)
-- [ ] Deleted all `Delete this file` placeholder READMEs under `code/src`, `code/test`, `artifacts/arch`, `artifacts/demo`
-- [ ] Left `submission.yaml` as the organisers filled it in (team and use case come from the roster)
-- [ ] Added a real architecture diagram to `artifacts/arch/`
-- [ ] Added a demo link to `artifacts/demo/DEMO.md` **before the 06:00 hard freeze** (unlisted YouTube / Loom)
-- [ ] Added your deck to `docs/` as `CodeItOn_LT_Demo_UC##_Team##_2026.pptx`, every `[placeholder]` filled in, guidance slide deleted
-- [ ] Replaced the placeholder `Dockerfile` with your own; it builds **from a fresh clone** (every file it copies is committed) and the app responds on its exposed port
-- [ ] Tests exist under `code/test`, the test tool is installed in the image, and they pass with no internet
-- [ ] `.env.example` lists every required environment variable (no real secrets)
-- [ ] No committed secrets, API keys, or real personal data anywhere in the repo
-- [ ] Ran **Actions → Submission self-check → Run workflow** on your final code: green (or you know why it isn't)
-- [ ] Everything pushed before **06:00**: the repo becomes read-only then, with no grace period
+Team and members are in [`submission.yaml`](submission.yaml).
+- [Gautam Bhattacharya](https://github.com/gautamb1412): deterministic rules engine and FP/reference scoring (P2); LLM grey-zone notes (P4)
+- [Avaneesh Chavan](https://github.com/Avaneeshchavan): _role to fill in_
+- [Umang Goel](https://github.com/UmangGoel10): _role to fill in_
+- [Nainika Chelikani](https://github.com/nainikachelikani): _role to fill in_
+- [Telaprolu Amrutha Hasini](https://github.com/AmruthaHasini-KLU): _role to fill in_
