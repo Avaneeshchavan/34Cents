@@ -1,0 +1,210 @@
+{
+  "version": "1.1",
+  "spec": "plan/02_RULES_AND_SCORING.md (v1.1). Tags are the vocabulary P3 attaches to facts; see backend/src/rules/checks/FACT_TAGS.md.",
+  "rules": [
+    {
+      "id": "R01", "family": "a_dead_code", "title": "Unreachable or dead code",
+      "cwes": ["*"], "premiseTags": [], "pathMode": "exclusion",
+      "required": [
+        { "id": "exclusion_proven", "description": "Constant-false branch encloses the sink, or the closed entry graph excludes the method",
+          "anyOf": [ { "kind": "DEAD_CODE", "tags": ["dead:constant-false-branch"] }, { "kind": "DEAD_CODE", "tags": ["dead:no-entry-route"] } ] },
+        { "id": "entry_graph_closed", "description": "Entry graph has no unknown roots (no dynamic entry)",
+          "anyOf": [ { "tags": ["graph:closed"] } ] }
+      ],
+      "disqualifiers": [
+        { "id": "reachable", "description": "A reachable branch or caller reaches the flagged method", "anyOf": [ { "tags": ["dead:reachable-caller"] } ] }
+      ],
+      "assumptions": [ { "id": "no-dynamic-entry", "text": "No reflection, scheduler or framework callback enters the method" } ],
+      "roles": ["source", "entry", "exclusion"],
+      "grounding": "Any CWE"
+    },
+    {
+      "id": "R02", "family": "b_test_only", "title": "Non-production or test-only path",
+      "cwes": ["*"], "premiseTags": [], "pathMode": "exclusion",
+      "required": [
+        { "id": "source_set", "description": "Source-set declaration places the flagged unit in test/fixture code", "anyOf": [ { "kind": "TEST_ONLY", "tags": ["test:source-set"] } ] },
+        { "id": "excluded_from_artifact", "description": "Package exclusions remove the unit from the deployed artifact", "anyOf": [ { "tags": ["test:excluded-from-artifact"] } ] }
+      ],
+      "disqualifiers": [
+        { "id": "packaged", "description": "Production packaging includes the unit", "anyOf": [ { "tags": ["packaging:includes-flagged"] } ] }
+      ],
+      "assumptions": [ { "id": "inspected-build-deployed", "text": "Deployment uses the inspected build definition" } ],
+      "roles": ["source", "deployment", "exclusion"],
+      "grounding": "CWE-798-SYNTH misses fixture context"
+    },
+    {
+      "id": "R03", "family": "c_sanitized_sql", "title": "SQL built only from bound parameters or finite mappings",
+      "cwes": ["89"], "premiseTags": [], "pathMode": "flow",
+      "required": [
+        { "id": "terms_bound_or_mapped", "description": "Each request term reaches a bound parameter or a finite server-side mapping", "anyOf": [ { "tags": ["sql:bound-parameter"] }, { "tags": ["sql:finite-mapping"] } ] },
+        { "id": "fragments_constant", "description": "Remaining builder fragments are constant", "anyOf": [ { "tags": ["sql:fragments-constant"] } ] }
+      ],
+      "disqualifiers": [
+        { "id": "raw_dynamic", "description": "A raw dynamic value reaches the SQL text", "anyOf": [ { "tags": ["sql:raw-dynamic-value"] } ] },
+        { "id": "unknown_identifier", "description": "An identifier (column/ORDER BY) has an unknown source", "anyOf": [ { "tags": ["sql:unknown-identifier-source"] } ] }
+      ],
+      "assumptions": [ { "id": "each-placeholder-tracked", "text": "Every placeholder and identifier was tracked separately" } ],
+      "roles": ["source", "entry", "flow", "control"],
+      "grounding": "CWE-89-SYNTH; HIST-002, HIST-006"
+    },
+    {
+      "id": "R04", "family": "c_sanitized_path", "title": "Canonical path constrained beneath base before open",
+      "cwes": ["22"], "premiseTags": [], "pathMode": "flow",
+      "required": [
+        { "id": "canonicalized", "description": "Target path is canonicalised (normalize/toRealPath)", "anyOf": [ { "tags": ["path:canonicalized"] } ] },
+        { "id": "base_constrained", "description": "Canonical target is checked to start with the canonical base", "anyOf": [ { "tags": ["path:base-constrained"] } ] },
+        { "id": "check_before_open", "description": "The check runs before the file is opened, on every path", "anyOf": [ { "tags": ["path:check-before-open"] } ] }
+      ],
+      "disqualifiers": [
+        { "id": "check_before_resolution", "description": "Check happens before resolution/normalisation", "anyOf": [ { "tags": ["path:check-before-resolution"] } ] },
+        { "id": "alternate_read", "description": "An alternate unchecked read exists", "anyOf": [ { "tags": ["path:alternate-unchecked-read"] } ] }
+      ],
+      "assumptions": [ { "id": "filesystem-links", "text": "Symbolic-link and filesystem behaviour stated explicitly" } ],
+      "roles": ["source", "entry", "flow", "control"],
+      "grounding": "CWE-22-SYNTH; HIST-003"
+    },
+    {
+      "id": "R05", "family": "c_sanitized_html", "title": "Every dynamic value encoded for its output context",
+      "cwes": ["79"], "premiseTags": [], "pathMode": "flow",
+      "required": [
+        { "id": "encoded_for_context", "description": "Dynamic values are encoded for the actual output context", "anyOf": [ { "tags": ["html:encoded-for-context"] } ] },
+        { "id": "all_values_covered", "description": "Every dynamic value on the mapper/render path is covered", "anyOf": [ { "tags": ["html:all-dynamic-values-covered"] } ] }
+      ],
+      "disqualifiers": [
+        { "id": "raw_field", "description": "A raw field reaches the HTML", "anyOf": [ { "tags": ["html:raw-field"] } ] },
+        { "id": "wrong_context", "description": "Encoding does not match the output context", "anyOf": [ { "tags": ["html:wrong-context"] } ] },
+        { "id": "opaque_policy", "description": "Sanitiser/policy implementation is not inspectable", "anyOf": [ { "tags": ["html:opaque-policy"] } ] }
+      ],
+      "assumptions": [ { "id": "persisted-content-counts", "text": "Persisted content is treated as untrusted" } ],
+      "roles": ["source", "entry", "flow", "control"],
+      "grounding": "CWE-79-SYNTH; HIST-004, HIST-012"
+    },
+    {
+      "id": "R06", "family": "c_sanitized_redirect", "title": "Redirect restricted to trusted host or verified local path",
+      "cwes": ["601"], "premiseTags": [], "pathMode": "flow",
+      "required": [
+        { "id": "destination_parsed", "description": "Destination is parsed (URI), not string-matched", "anyOf": [ { "tags": ["redirect:parsed-destination"] } ] },
+        { "id": "exact_host_or_local", "description": "Allowed scheme and exact trusted host, or verified local path", "anyOf": [ { "tags": ["redirect:exact-host-or-local"] } ] }
+      ],
+      "disqualifiers": [
+        { "id": "prefix_check", "description": "Prefix or substring host check", "anyOf": [ { "tags": ["redirect:prefix-check"] } ] },
+        { "id": "unchecked_fallback", "description": "Unchecked fallback destination", "anyOf": [ { "tags": ["redirect:unchecked-fallback"] } ] }
+      ],
+      "assumptions": [ { "id": "normalization-resolved", "text": "URL normalisation and authority semantics resolved" } ],
+      "roles": ["source", "entry", "flow", "control"],
+      "grounding": "CWE-601-SYNTH; HIST-007"
+    },
+    {
+      "id": "R07", "family": "c_sanitized_upload", "title": "Upload verified, renamed and stored outside served roots",
+      "cwes": ["434"], "premiseTags": [], "pathMode": "flow",
+      "required": [
+        { "id": "content_signature", "description": "Content signature (magic bytes) verified", "anyOf": [ { "tags": ["upload:content-signature"] } ] },
+        { "id": "generated_name", "description": "Stored under a generated safe name", "anyOf": [ { "tags": ["upload:generated-name"] } ] },
+        { "id": "outside_served_roots", "description": "Storage location is outside every served web root", "anyOf": [ { "tags": ["upload:outside-served-roots"] } ] }
+      ],
+      "disqualifiers": [
+        { "id": "original_name", "description": "Original filename escapes into the storage path", "anyOf": [ { "tags": ["upload:original-name-used"] } ] },
+        { "id": "served_publicly", "description": "Active content is publicly served", "anyOf": [ { "tags": ["upload:served-publicly"] } ] }
+      ],
+      "assumptions": [ { "id": "web-mapping-known", "text": "Static resource mappings are fully known" } ],
+      "roles": ["source", "entry", "flow", "control", "deployment"],
+      "grounding": "CWE-434-SYNTH; HIST-009"
+    },
+    {
+      "id": "R08", "family": "c_sanitized_logging", "title": "Logged representation masks every sensitive value",
+      "cwes": ["532"], "premiseTags": [], "pathMode": "flow",
+      "required": [
+        { "id": "masks_all", "description": "Actual rendering path masks every sensitive value", "anyOf": [ { "tags": ["log:masks-all-sensitive"] } ] },
+        { "id": "rendering_verified", "description": "The representation the logger actually uses (toString/encoder) was inspected", "anyOf": [ { "tags": ["log:rendering-path-verified"] } ] }
+      ],
+      "disqualifiers": [
+        { "id": "raw_getter", "description": "A raw getter is logged", "anyOf": [ { "tags": ["log:raw-getter"] } ] },
+        { "id": "alternate_encoder", "description": "An alternate encoder bypasses masking", "anyOf": [ { "tags": ["log:alternate-encoder"] } ] }
+      ],
+      "assumptions": [ { "id": "logger-representation", "text": "Logger renders objects via the inspected method" } ],
+      "roles": ["source", "entry", "flow", "control"],
+      "grounding": "CWE-532-SYNTH; HIST-005"
+    },
+    {
+      "id": "R09", "family": "d_externalized_secret", "title": "Credential setter bound to external property or environment",
+      "cwes": ["798"], "premiseTags": [], "pathMode": "none",
+      "required": [
+        { "id": "setter_traced", "description": "Runtime credential setter traced", "anyOf": [ { "tags": ["secret:setter-traced"] } ] },
+        { "id": "external_binding", "description": "Setter receives a value bound to an external property/env (a properties class merely existing does not count)", "anyOf": [ { "tags": ["secret:external-binding"] } ] }
+      ],
+      "disqualifiers": [
+        { "id": "literal_reaches_setter", "description": "A literal or default reaches the same setter", "anyOf": [ { "tags": ["secret:literal-reaches-setter"] } ] }
+      ],
+      "assumptions": [ { "id": "binding-selected", "text": "The external binding is the one selected at runtime" } ],
+      "roles": ["source", "deployment"],
+      "grounding": "CWE-798-SYNTH; HIST-008"
+    },
+    {
+      "id": "R10", "family": "e_upstream_authorization", "title": "Dominating fail-closed authorization bound to subject, action and resource",
+      "cwes": ["862", "285"], "premiseTags": [], "pathMode": "flow",
+      "required": [
+        { "id": "dominating_check", "description": "An authorization check dominates the flagged call on every caller path", "anyOf": [ { "kind": "CONTROL_PRESENT", "tags": ["authz:dominating-check"] } ] },
+        { "id": "fail_closed", "description": "The check throws/denies (policy body read, name not trusted)", "anyOf": [ { "tags": ["authz:fail-closed"] } ] },
+        { "id": "binds_subject", "description": "Subject comes from the authenticated principal, not the request", "anyOf": [ { "tags": ["authz:binds-subject"] } ] },
+        { "id": "binds_resource", "description": "Check uses the same resource identifier as the flagged operation", "anyOf": [ { "tags": ["authz:binds-resource"] } ] }
+      ],
+      "disqualifiers": [
+        { "id": "bypass", "description": "A caller reaches the flagged call without the check", "anyOf": [ { "tags": ["authz:bypass"] } ] },
+        { "id": "identifier_mismatch", "description": "Check and operation use different identifiers", "anyOf": [ { "tags": ["authz:identifier-mismatch"] } ] },
+        { "id": "mutable_ownership", "description": "Ownership can change between check and use", "anyOf": [ { "tags": ["authz:mutable-ownership"] } ] }
+      ],
+      "assumptions": [ { "id": "dispatch-resolved", "text": "Dispatch and transaction boundaries resolved" } ],
+      "roles": ["source", "entry", "flow", "control"],
+      "grounding": "CWE-862-SYNTH, CWE-285-SYNTH; HIST-001, HIST-011"
+    },
+    {
+      "id": "R11", "family": "e_upstream_authentication", "title": "Registered filter/chain authenticates and rejects before the handler",
+      "cwes": ["306"], "premiseTags": [], "pathMode": "flow",
+      "required": [
+        { "id": "registered", "description": "Filter or security chain is registered", "anyOf": [ { "kind": "CONTROL_PRESENT", "tags": ["authn:registered"] } ] },
+        { "id": "route_verb_match", "description": "Its pattern matches the exact route and verb", "anyOf": [ { "tags": ["authn:route-verb-match"] } ] },
+        { "id": "rejects_before_handler", "description": "It authenticates and rejects before the handler runs", "anyOf": [ { "tags": ["authn:rejects-before-handler"] } ] }
+      ],
+      "disqualifiers": [
+        { "id": "permissive_chain", "description": "A permissive earlier or alternative chain applies", "anyOf": [ { "tags": ["authn:permissive-chain"] } ] },
+        { "id": "unmatched_route", "description": "The handler route is not matched", "anyOf": [ { "tags": ["authn:unmatched-route"] } ] },
+        { "id": "continues_after_failure", "description": "Processing continues after authentication fails", "anyOf": [ { "tags": ["authn:continues-after-failure"] } ] }
+      ],
+      "assumptions": [ { "id": "ordering-activation-known", "text": "Filter ordering and configuration activation known" } ],
+      "roles": ["source", "entry", "control", "deployment"],
+      "grounding": "CWE-306-SYNTH; HIST-010"
+    },
+    {
+      "id": "R12", "family": "f_dependency_version", "title": "Resolved manifest excludes the affected dependency/version",
+      "cwes": ["*"], "premiseTags": ["premise:version-specific"], "pathMode": "none",
+      "required": [
+        { "id": "manifest_complete", "description": "Complete resolved manifest inspected", "anyOf": [ { "tags": ["dep:manifest-complete"] } ] },
+        { "id": "excludes_affected", "description": "Named dependency/version absent from deployed scope", "anyOf": [ { "tags": ["dep:excludes-affected"] } ] }
+      ],
+      "disqualifiers": [
+        { "id": "transitive", "description": "Affected version resolves transitively", "anyOf": [ { "tags": ["dep:affected-transitive"] } ] },
+        { "id": "bundled", "description": "A bundled copy is present", "anyOf": [ { "tags": ["dep:bundled-copy"] } ] }
+      ],
+      "assumptions": [ { "id": "advisory-range", "text": "Manifest coverage and advisory range supplied (a missing import alone proves nothing)" } ],
+      "roles": ["source", "dependency"],
+      "grounding": "Any CWE with a version-specific premise"
+    },
+    {
+      "id": "R13", "family": "g_deployment_config", "title": "Verified selector activates the protective configuration",
+      "cwes": ["*"], "premiseTags": ["premise:conditional-config"], "pathMode": "none",
+      "required": [
+        { "id": "selector_verified", "description": "Deployment selector value is evidenced", "anyOf": [ { "kind": "CONFIG", "tags": ["config:selector-verified"] } ] },
+        { "id": "protective_active", "description": "The selector activates the protective branch", "anyOf": [ { "tags": ["config:protective-active"] } ] },
+        { "id": "permissive_ruled_out", "description": "The permissive alternative is ruled out", "anyOf": [ { "tags": ["config:permissive-ruled-out"] } ] }
+      ],
+      "disqualifiers": [
+        { "id": "conflicting", "description": "Conflicting setting", "anyOf": [ { "tags": ["config:conflicting-setting"] } ] },
+        { "id": "fallback", "description": "Fallback to the permissive branch", "anyOf": [ { "tags": ["config:fallback"] } ] },
+        { "id": "override", "description": "Higher-priority override", "anyOf": [ { "tags": ["config:override"] } ] }
+      ],
+      "assumptions": [ { "id": "config-precedence", "text": "Configuration precedence evidenced" } ],
+      "roles": ["source", "deployment", "control"],
+      "grounding": "CWE-306-SYNTH; HIST-010"
+    }
+  ]
+}

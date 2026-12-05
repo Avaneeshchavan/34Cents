@@ -1,0 +1,55 @@
+{
+  "version": "1.1",
+  "spec": "plan/02_RULES_AND_SCORING.md (v1.1)",
+  "fp": {
+    "weights": { "S": 40, "P": 30, "E": 20, "D": 10 },
+    "provenanceItems": ["repository", "version", "branch", "commit", "deploymentProfile", "inventory", "scannerLocation"],
+    "provenanceAbsentPenalty": 2,
+    "provenanceAbsentCap": 8,
+    "provenanceContradictedPenalty": 5,
+    "provenanceContradictedCap": 15,
+    "contradictionCap": 45,
+    "bypassCap": 20
+  },
+  "reference": {
+    "weights": { "Q": 30, "L": 20, "C": 20, "A": 15, "V": 15 },
+    "baseRoles": ["source", "entry", "deployment"],
+    "pdfFields": ["id", "appId", "componentId", "scanType", "cwe", "title", "severity", "scannerConfidence", "description", "file", "startLine", "affectedVersion", "remediation"],
+    "missingPdfFieldPenalty": 1,
+    "missingPdfFieldCap": 8,
+    "criticalArtifactPenalty": 5,
+    "criticalArtifactCap": 15,
+    "failedProbePenalty": 10
+  },
+  "thresholds": {
+    "fpMin": 80,
+    "referenceFpMin": 75,
+    "validFpMax": 30,
+    "referenceValidMin": 60
+  },
+  "display": {
+    "LIKELY_FALSE_POSITIVE": "likely false positive",
+    "LIKELY_VALID_DEFECT": "likely valid",
+    "NEEDS_MORE_EVIDENCE": "needs manual review"
+  },
+  "adverseTags": {
+    "unresolvedContradiction": "contradiction:unresolved",
+    "concreteBypass": "bypass:verified",
+    "reachableUnprotected": "defect:reachable-unprotected",
+    "bindsFlagged": "binds:flagged",
+    "noRouteNeeded": "exclusion:no-route-needed",
+    "assumptionPrefix": "assumption:"
+  },
+  "roleByKind": {
+    "SCANNER_FLAGGED": "source",
+    "ENTRY_POINT": "entry",
+    "DATA_FLOW": "flow",
+    "CONTROL_PRESENT": "control",
+    "CONTROL_MISSING": "control",
+    "CONTROL_INSUFFICIENT": "control",
+    "CONFIG": "deployment",
+    "EXTERNAL_DEPENDENCY": "dependency",
+    "DEAD_CODE": "exclusion",
+    "TEST_ONLY": "exclusion"
+  }
+}
