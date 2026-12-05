@@ -1,0 +1,25 @@
+{
+  "name": "uc07-false-positive-investigator",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "shared",
+    "backend",
+    "frontend"
+  ],
+  "scripts": {
+    "dev": "concurrently -k -n api,web -c blue,green \"npm -w @uc07/backend run dev\" \"npm -w frontend run dev\"",
+    "build": "npm -w frontend run build",
+    "start": "concurrently -k -n api,web -c blue,green \"npm -w @uc07/backend run start\" \"npm -w frontend run start\"",
+    "test": "vitest run",
+    "typecheck": "tsc -p shared --noEmit && tsc -p backend --noEmit && cd frontend && next typegen && tsc --noEmit",
+    "lint": "npm -w frontend run lint"
+  },
+  "dependencies": {
+    "concurrently": "^9.2.1"
+  },
+  "devDependencies": {
+    "typescript": "^5",
+    "vitest": "^3.2.4"
+  }
+}

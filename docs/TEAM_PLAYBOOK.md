@@ -2,14 +2,18 @@
 
 H0 = kickoff. Everyone: read AGENTS.md (Claude Code reads CLAUDE.md, which imports it). Do NOT paste the plan into a session. Paste ONE task paragraph from plan/05_TASK_PROMPTS.md per fresh session.
 
-## 1. Lanes and ownership (default; swap by remaining quota at H0)
-|Person|Lane|Tasks|Owns (edit freely)|
-|---|---|---|---|
-|You (Codex)|Integrator, UI, evaluation|T01 first (S, everyone waits on it), then T10, T14, T18|Build.java, tests/, ui/, forge/Evaluate.java, engine/Narrative.java; runs the checkpoint builds|
-|Claude A (most quota, strongest model)|Engine core (serial, HARD)|T00 sample payloads, T05, T07, T08, T12|engine/{Index,Rules,Score,Slice,Context,Probe}.java|
-|Claude B|Data, config, forge|T02, T03, rule-case pairs, T13, T17|data/team/, config/, forge/Variants.java, engine/Cluster.java|
-|Claude C|Ingest, ledger, API, export|T06, T04, T09, T11, T16|engine/{Input,Ledger}.java, api/, forge/Smoke.java|
-|Member 5|Lead, human lane, docs|issues board, organiser question, blind labels, demo, usage compile, T15|docs/, data/team/oracles/ labels|
+## 1. Lanes and ownership (decided 5 Dec; stack is Next.js + TypeScript, see code/README.md)
+|Person|Lane|Owns (edit freely)|
+|---|---|---|
+|P1|Ingestion, API, review, report|code/backend/src/{ingest,api}/, code/backend/src/server.ts, code/test/{ingest,api}/|
+|P2|Deterministic checks (step 3)|code/backend/src/rules/, code/backend/config/, code/test/rules/|
+|P3|Knowledge graph, data flow, dependencies, boundaries, facts (steps 2, 4–7)|code/backend/src/analysis/, code/test/analysis/|
+|unassigned|Evaluation on the labelled cases|code/backend/src/evaluation/, code/test/evaluation/|
+|P4|LLM grey zone (steps 8–11)|code/backend/src/llm/, code/test/llm/|
+|P5|Frontend|code/frontend/|
+|All|Shared types, demo|code/shared/ (post in chat before editing), artifacts/demo/|
+
+Sections 2–4 below were written for the earlier Java plan: ignore their T-numbers, file names and `java Build.java` commands. Use the npm commands in AGENTS.md rule 11.
 Only one person ever runs a given task. api/Server.java is touched by T09, T11, T12, T14: Claude C owns it; others pull --rebase first and add routes only.
 
 ## 2. First 90 minutes (nobody idle)
